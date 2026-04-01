@@ -38,7 +38,10 @@ func open(opened_current_palette: Palette) -> void:
 	toggle_ok_button_disability(true)
 
 	# Disable create "From Current Palette" if there's no palette
-	preset_input.set_item_disabled(1, !current_palette)
+	preset_input.set_item_disabled(Palettes.NewPalettePresetType.FROM_CURRENT_PALETTE, !current_palette)
+	# Disable create "From Current Selection" if there's no active selection
+	var has_selection := is_instance_valid(Global.current_project) and Global.current_project.has_selection
+	preset_input.set_item_disabled(Palettes.NewPalettePresetType.FROM_CURRENT_SELECTION, !has_selection)
 
 	# Stop all inputs in the rest of the app
 	Global.dialog_open(true)

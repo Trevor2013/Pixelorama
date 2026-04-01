@@ -239,11 +239,20 @@ func _create_new_palette_from_current_selection(
 	var new_palette := Palette.new(palette_name, width, height, comment)
 	var current_project := Global.current_project
 	var pixels: Array[Vector2i] = []
-	for x in current_project.size.x:
-		for y in current_project.size.y:
-			var pos := Vector2i(x, y)
-			if current_project.selection_map.is_pixel_selected(pos):
-				pixels.append(pos)
+	if current_project.has_selection:
+		var selection_map := current_project.selection_map
+		selection_map.lock_selection_rect(current_project, true)
+		var selection_rect := selection_map.get_selection_rect(current_project)
+		var start_x := maxi(selection_rect.position.x, 0)
+		var start_y := maxi(selection_rect.position.y, 0)
+		var end_x := mini(selection_rect.end.x, current_project.size.x)
+		var end_y := mini(selection_rect.end.y, current_project.size.y)
+		for x in range(start_x, end_x):
+			for y in range(start_y, end_y):
+				var pos := Vector2i(x, y)
+				if selection_map.is_pixel_selected(pos, true, current_project):
+					pixels.append(pos)
+		selection_map.lock_selection_rect(current_project, false)
 	_fill_new_palette_with_colors(pixels, new_palette, add_alpha_colors, get_colors_from, is_global)
 
 

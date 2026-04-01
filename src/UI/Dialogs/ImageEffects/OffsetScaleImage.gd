@@ -4,6 +4,7 @@ enum Animate { OFFSET_X, OFFSET_Y, ZOOM }
 
 var shader := preload("res://src/Shaders/Effects/OffsetPixels.gdshader")
 var wrap_around := false
+var _updating_offset_slider_limits := false
 
 @onready var offset_sliders := $VBoxContainer/OffsetOptions/OffsetSliders as ValueSliderV2
 @onready var scale_value := $VBoxContainer/OffsetOptions/ScaleValueSlider as ValueSlider
@@ -47,12 +48,16 @@ func commit_action(cel: Image, project := Global.current_project) -> void:
 
 
 func _on_OffsetSliders_value_changed(_value: Vector2) -> void:
+	if _updating_offset_slider_limits:
+		return
 	update_preview()  # (from here, commit_action will be called, and then recalculate_preview)
 
 
 func _on_ZoomValueSlider_value_changed(_value: float) -> void:
+	_updating_offset_slider_limits = true
 	offset_sliders.min_value = (-Global.current_project.size * _value / 100).floor()
 	offset_sliders.max_value = (Global.current_project.size * _value / 100).floor()
+	_updating_offset_slider_limits = false
 	update_preview()  # (from here, commit_action will be called, and then recalculate_preview)
 
 
